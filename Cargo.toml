@@ -16,7 +16,7 @@ default = ["std"]
 std = ["oscall/std"]
 
 [dependencies]
-oscall = { version = "0.1.1", default-features = false, features = ["alloc"] }
+oscall = { version = "0.1.2", default-features = false, features = ["alloc"] }
 
 [[test]]
 name = "unix"

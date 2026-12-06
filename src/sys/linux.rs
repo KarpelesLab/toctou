@@ -1,7 +1,9 @@
-//! Linux: `openat` with `O_PATH` for the walk, `openat2` to let the kernel
-//! do the whole lookup.
+//! Linux: what `oscall` does not offer yet, through `oscall::raw`.
 //!
-//! `openat2` is called through `oscall::raw` until `oscall` has it.
+//! - Files are opened with `O_NONBLOCK`, so that a FIFO put in the place of
+//!   a file cannot block the open.
+//! - `openat2` with every `RESOLVE_*` flag: `oscall::fs::open_beneath` has
+//!   `RESOLVE_BENEATH` alone, and no `O_NONBLOCK`.
 
 use core::sync::atomic::{AtomicBool, Ordering};
 
@@ -47,11 +49,8 @@ const O_BASE: usize = if cfg!(target_pointer_width = "32") {
     O_CLOEXEC | O_NOCTTY
 };
 
-/// A directory to go through: no access is asked, only search permission
-/// is needed.
+/// A directory to go through, as `sys::dir_options` opens it.
 const O_DIR: usize = O_PATH | O_DIRECTORY | O_CLOEXEC;
-
-const AT_FDCWD: i32 = -100;
 
 // include/uapi/linux/openat2.h
 const RESOLVE_NO_XDEV: u64 = 0x01;
@@ -81,33 +80,13 @@ fn openat(dir: i32, path: &[u8], flags: usize, mode: u32) -> Result<OwnedHandle>
             // SAFETY: `path` is a valid C string; the descriptor returned is
             // new and owned by nobody else.
             match unsafe { syscall!(OPENAT, dir, path.as_ptr(), flags, mode) } {
+                // SAFETY: as above.
                 Ok(fd) => return Ok(unsafe { OwnedHandle::from_raw(fd as i32) }),
                 Err(e) if e.raw_os_error() == errno::EINTR => continue,
                 Err(e) => return Err(e),
             }
         }
     })
-}
-
-/// Opens the directory `path`, following links: the starting point, which
-/// the caller names and trusts.
-pub(crate) fn open_root(path: &[u8]) -> Result<OwnedHandle> {
-    openat(AT_FDCWD, path, O_DIR, 0)
-}
-
-/// Opens the directory `name` in `dir`.
-pub(crate) fn open_dir_at(
-    dir: BorrowedHandle<'_>,
-    name: &[u8],
-    follow: bool,
-) -> Result<OwnedHandle> {
-    let nofollow = if follow { 0 } else { O_NOFOLLOW };
-    openat(dir.as_raw(), name, O_DIR | nofollow, 0)
-}
-
-/// The parent of `dir`, for [`Scope::Unrestricted`].
-pub(crate) fn open_parent(dir: BorrowedHandle<'_>) -> Result<OwnedHandle> {
-    open_dir_at(dir, b"..", true)
 }
 
 /// The flags of `open` for `options`.

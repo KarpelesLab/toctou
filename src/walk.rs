@@ -214,18 +214,7 @@ impl<'a> Walk<'a> {
     fn parent(&mut self) -> Result<()> {
         match self.resolve.scope {
             Scope::Unrestricted => {
-                let parent = match sys::open_parent(self.current()) {
-                    Ok(parent) => parent,
-                    // No `..` to open on this system: take it from the
-                    // way the walk came, as Windows itself does.
-                    Err(error) if error.kind() == ErrorKind::Unsupported => {
-                        return match self.stack.pop() {
-                            Some(_) => Ok(()),
-                            None => Err(error.into()),
-                        };
-                    }
-                    Err(error) => return Err(error.into()),
-                };
+                let parent = sys::open_parent(self.current())?;
                 self.check_dir(&parent)?;
                 self.stack.clear();
                 self.base = Some(parent);
