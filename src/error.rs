@@ -18,7 +18,7 @@ pub type Result<T> = core::result::Result<T, Error>;
 /// [`ErrorKind::CrossesDevices`] (`EXDEV`, as `openat2` reports it), and
 /// one that meets a symbolic link it may not follow with
 /// [`ErrorKind::FilesystemLoop`] (`ELOOP`).
-#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum Error {
     /// The system's own error.
@@ -120,7 +120,8 @@ impl From<Error> for std::io::Error {
 
 /// What a [`Check`](crate::Check) reports when it refuses a file: a short,
 /// static description of what was wrong.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub struct CheckFailure {
     reason: &'static str,
 }

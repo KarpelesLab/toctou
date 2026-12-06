@@ -64,6 +64,14 @@
 //! `/` both separate components, and a junction is a link like any other.
 //! The checks of ownership and permission bits are those of Linux and
 //! macOS.
+//!
+//! # Stability
+//!
+//! Every public type can grow: the structures are `#[non_exhaustive]` with
+//! private fields, built through constructors and setters, and so are the
+//! enums. [`oscall`] is a public dependency (handles, metadata, error
+//! kinds), re-exported as [`toctou::oscall`](oscall): moving to an
+//! incompatible `oscall` is a breaking release of this crate too.
 #![no_std]
 
 extern crate alloc;

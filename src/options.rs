@@ -32,6 +32,7 @@ use crate::{Check, Resolve, Result};
 /// # fn main() {}
 /// ```
 #[derive(Clone, Copy)]
+#[non_exhaustive]
 pub struct OpenOptions<'a> {
     pub(crate) read: bool,
     pub(crate) write: bool,
@@ -42,8 +43,8 @@ pub struct OpenOptions<'a> {
     pub(crate) nonblocking: bool,
     pub(crate) mode: u32,
     pub(crate) resolve: Option<Resolve>,
-    pub(crate) check: Option<&'a dyn Check>,
-    pub(crate) check_dirs: Option<&'a dyn Check>,
+    pub(crate) check: Option<&'a (dyn Check + Sync)>,
+    pub(crate) check_dirs: Option<&'a (dyn Check + Sync)>,
 }
 
 impl<'a> OpenOptions<'a> {
@@ -155,7 +156,7 @@ impl<'a> OpenOptions<'a> {
     /// Checks what was opened, through its handle, before returning it:
     /// a failure closes it and returns [`Error::Check`](crate::Error::Check).
     #[inline]
-    pub const fn check(mut self, check: &'a dyn Check) -> Self {
+    pub const fn check(mut self, check: &'a (dyn Check + Sync)) -> Self {
         self.check = Some(check);
         self
     }
@@ -170,7 +171,7 @@ impl<'a> OpenOptions<'a> {
     /// The path is then walked one component at a time, even where the
     /// kernel could look it up in one call.
     #[inline]
-    pub const fn check_dirs(mut self, check: &'a dyn Check) -> Self {
+    pub const fn check_dirs(mut self, check: &'a (dyn Check + Sync)) -> Self {
         self.check_dirs = Some(check);
         self
     }

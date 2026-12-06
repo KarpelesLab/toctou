@@ -33,6 +33,7 @@ use crate::{Check, Result, sys};
 /// On Linux the handle is opened with `O_PATH`: it can be looked up from,
 /// described and listed ([`list`](Self::list)), and searching it needs no
 /// read permission. Elsewhere it is open for reading.
+#[non_exhaustive]
 pub struct Dir {
     handle: OwnedHandle,
     resolve: Resolve,

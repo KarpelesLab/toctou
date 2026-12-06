@@ -67,6 +67,7 @@ tuple_check!(A, B, C, D, E, F, G, H);
 
 /// Accepts one kind of file: see [`is_file`] and [`is_dir`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct IsType(FileType);
 
 /// Accepts a regular file.
@@ -95,6 +96,7 @@ impl Check for IsType {
 
 /// Accepts a file with one name only: see [`single_link`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct SingleLink;
 
 /// Accepts a file that has a single hard link, which is the name it was
@@ -120,6 +122,7 @@ impl Check for SingleLink {
 
 /// Accepts a file no larger than a size: see [`max_len`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct MaxLen(u64);
 
 /// Accepts a file of at most `len` bytes, so that reading it whole is
@@ -141,6 +144,7 @@ impl Check for MaxLen {
 
 /// Accepts a file on one filesystem: see [`same_device`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct SameDevice(u64);
 
 /// Accepts a file on the filesystem `device` names, as
@@ -180,6 +184,7 @@ mod unix {
     /// Accepts a file owned by one of two users: see [`owned_by`] and
     /// [`owned_by_root_or`].
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    #[non_exhaustive]
     pub struct OwnedBy(u32, u32);
 
     /// Accepts a file owned by the user `uid`.
@@ -208,6 +213,7 @@ mod unix {
 
     /// Accepts a file of one group: see [`group_is`].
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    #[non_exhaustive]
     pub struct GroupIs(u32);
 
     /// Accepts a file whose group is `gid`.
@@ -228,6 +234,7 @@ mod unix {
 
     /// Refuses a file with some permission bits set: see [`mode_excludes`].
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    #[non_exhaustive]
     pub struct ModeExcludes(u32, &'static str);
 
     /// Refuses a file that has any of the permission bits `bits` (as in
@@ -275,6 +282,7 @@ mod unix {
     /// Accepts a directory only trusted users can change: see
     /// [`trusted_dir`].
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    #[non_exhaustive]
     pub struct TrustedDir {
         uid: u32,
         sticky: bool,

@@ -101,6 +101,22 @@ jobs:
       - name: Test
         run: cargo test --lib --tests --all-features --target ${{ matrix.target }}
 
+  semver:
+    # The public API against the last release on crates.io: a breaking
+    # change needs a new minor version (0.x) before it can land. Skipped
+    # until there is a release.
+    name: Semver
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: published
+        run: |
+          if curl -sfA "toctou-ci" https://crates.io/api/v1/crates/toctou > /dev/null; then
+            echo "yes=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: obi1kenobi/cargo-semver-checks-action@v2
+        if: steps.published.outputs.yes
+
   wasi:
     name: Check (wasm32-wasip1)
     runs-on: ubuntu-latest

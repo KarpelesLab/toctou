@@ -75,7 +75,7 @@ impl AsHandle for DirHandle<'_> {
 pub(crate) struct Walk<'a> {
     start: BorrowedHandle<'a>,
     resolve: Resolve,
-    check_dirs: Option<&'a dyn Check>,
+    check_dirs: Option<&'a (dyn Check + Sync)>,
     /// Under [`Scope::Unrestricted`], the directory the walk went to by an
     /// absolute path or by `..` above where it was.
     base: Option<OwnedHandle>,
@@ -91,7 +91,7 @@ impl<'a> Walk<'a> {
     pub(crate) fn new(
         start: BorrowedHandle<'a>,
         resolve: Resolve,
-        check_dirs: Option<&'a dyn Check>,
+        check_dirs: Option<&'a (dyn Check + Sync)>,
     ) -> Self {
         Self {
             start,

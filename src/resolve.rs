@@ -53,6 +53,7 @@ pub enum Symlinks {
 /// such: their target is read as an ordinary path, which the scope
 /// confines like any other.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub struct Resolve {
     pub(crate) scope: Scope,
     pub(crate) symlinks: Symlinks,
