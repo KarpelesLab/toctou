@@ -6,7 +6,7 @@
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use oscall::raw::linux::{errno, syscall};
-use oscall::{BorrowedHandle, Error, OwnedHandle, Result};
+use oscall::{BorrowedHandle, Error, ErrorKind, OwnedHandle, Result};
 
 use crate::options::OpenOptions;
 use crate::resolve::{Resolve, Scope, Symlinks};
@@ -194,6 +194,13 @@ pub(crate) fn kernel_open(
         Scope::InRoot => RESOLVE_IN_ROOT,
         Scope::Unrestricted => 0,
     };
+    // A directory whose last component is a link not to follow: opened
+    // without `O_DIRECTORY`, which would report the link as `ENOTDIR`, to
+    // be told apart below.
+    let link_check = matches!(target, Target::Dir) && resolve.symlinks == Symlinks::NoFollowLast;
+    if link_check {
+        flags &= !O_DIRECTORY;
+    }
     match resolve.symlinks {
         Symlinks::Follow => {}
         Symlinks::NoFollowLast => flags |= O_NOFOLLOW,
@@ -225,6 +232,7 @@ pub(crate) fn kernel_open(
                 )
             };
             match ret {
+                // SAFETY: as above.
                 Ok(fd) => return Ok(Some(unsafe { OwnedHandle::from_raw(fd as i32) })),
                 Err(e) if e.raw_os_error() == errno::EINTR => {}
                 Err(e) if e.raw_os_error() == errno::EAGAIN && retries < RETRIES => retries += 1,
@@ -246,6 +254,12 @@ pub(crate) fn kernel_open(
         Ok(None) => None,
         Ok(Some(handle)) => Some(match target {
             Target::File(options) => finish_file(handle, options),
+            Target::Dir if link_check => match oscall::fs::handle_metadata(&handle) {
+                Ok(metadata) if metadata.is_dir() => Ok(handle),
+                Ok(metadata) if metadata.is_symlink() => Err(ErrorKind::FilesystemLoop.into()),
+                Ok(_) => Err(ErrorKind::NotADirectory.into()),
+                Err(e) => Err(e),
+            },
             _ => Ok(handle),
         }),
         Err(e) => Some(Err::<OwnedHandle, Error>(e)),

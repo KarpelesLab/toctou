@@ -222,6 +222,10 @@ fn symlink_policies() {
             "sub file"
         );
         assert!(no_last.metadata_at("file-link").unwrap().is_symlink());
+        assert_eq!(
+            kind(no_last.open_dir("dir-link")),
+            ErrorKind::FilesystemLoop
+        );
         // A trailing `/.` makes the link a directory on the way.
         assert!(no_last.open_dir("dir-link/.").is_ok());
 
