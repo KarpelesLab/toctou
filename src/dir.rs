@@ -20,7 +20,6 @@ use crate::{Check, Result, sys};
 /// twice, so what is checked is what is used.
 ///
 /// ```no_run
-/// use toctou::check::{is_file, only_owner_writes};
 /// use toctou::Dir;
 ///
 /// # fn main() -> toctou::Result<()> {

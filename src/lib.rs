@@ -33,10 +33,11 @@
 //! itself under the same policy.
 //!
 //! ```no_run
+//! # #[cfg(unix)]
+//! # fn main() -> toctou::Result<()> {
 //! use toctou::check::{is_file, owned_by_root_or, single_link, trusted_dir};
 //! use toctou::{Dir, OpenOptions};
 //!
-//! # fn main() -> toctou::Result<()> {
 //! # let uid = 1000;
 //! // A root daemon reading a user's file, the way sshd reads
 //! // authorized_keys: every directory from the home down must be the
@@ -52,6 +53,8 @@
 //! )?;
 //! # Ok(())
 //! # }
+//! # #[cfg(not(unix))]
+//! # fn main() {}
 //! ```
 //!
 //! # Systems

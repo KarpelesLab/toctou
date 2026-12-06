@@ -16,10 +16,11 @@ use crate::{Check, Resolve, Result};
 /// [`Dir::open_dir`](crate::Dir::open_dir).
 ///
 /// ```no_run
+/// # #[cfg(unix)]
+/// # fn main() -> toctou::Result<()> {
 /// use toctou::check::{is_file, owned_by, single_link};
 /// use toctou::{Dir, OpenOptions};
 ///
-/// # fn main() -> toctou::Result<()> {
 /// let home = Dir::open("/home/alice")?;
 /// let config = home.open_with(
 ///     ".config/app.toml",
@@ -27,6 +28,8 @@ use crate::{Check, Resolve, Result};
 /// )?;
 /// # Ok(())
 /// # }
+/// # #[cfg(not(unix))]
+/// # fn main() {}
 /// ```
 #[derive(Clone, Copy)]
 pub struct OpenOptions<'a> {
