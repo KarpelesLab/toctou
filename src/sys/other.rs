@@ -17,7 +17,11 @@ pub(crate) fn open_root(path: &[u8]) -> Result<OwnedHandle> {
 }
 
 /// Opens the directory `name` in `dir`.
-pub(crate) fn open_dir_at(dir: BorrowedHandle<'_>, name: &[u8], follow: bool) -> Result<OwnedHandle> {
+pub(crate) fn open_dir_at(
+    dir: BorrowedHandle<'_>,
+    name: &[u8],
+    follow: bool,
+) -> Result<OwnedHandle> {
     oscall::fs::open_at(dir, name, &DIR.no_follow(!follow))
 }
 

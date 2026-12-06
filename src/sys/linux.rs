@@ -76,13 +76,15 @@ const RETRIES: usize = 8;
 static OPENAT2: AtomicBool = AtomicBool::new(true);
 
 fn openat(dir: i32, path: &[u8], flags: usize, mode: u32) -> Result<OwnedHandle> {
-    oscall::raw::with_cstr(path, |path| loop {
-        // SAFETY: `path` is a valid C string; the descriptor returned is
-        // new and owned by nobody else.
-        match unsafe { syscall!(OPENAT, dir, path.as_ptr(), flags, mode) } {
-            Ok(fd) => return Ok(unsafe { OwnedHandle::from_raw(fd as i32) }),
-            Err(e) if e.raw_os_error() == errno::EINTR => continue,
-            Err(e) => return Err(e),
+    oscall::raw::with_cstr(path, |path| {
+        loop {
+            // SAFETY: `path` is a valid C string; the descriptor returned is
+            // new and owned by nobody else.
+            match unsafe { syscall!(OPENAT, dir, path.as_ptr(), flags, mode) } {
+                Ok(fd) => return Ok(unsafe { OwnedHandle::from_raw(fd as i32) }),
+                Err(e) if e.raw_os_error() == errno::EINTR => continue,
+                Err(e) => return Err(e),
+            }
         }
     })
 }
@@ -94,7 +96,11 @@ pub(crate) fn open_root(path: &[u8]) -> Result<OwnedHandle> {
 }
 
 /// Opens the directory `name` in `dir`.
-pub(crate) fn open_dir_at(dir: BorrowedHandle<'_>, name: &[u8], follow: bool) -> Result<OwnedHandle> {
+pub(crate) fn open_dir_at(
+    dir: BorrowedHandle<'_>,
+    name: &[u8],
+    follow: bool,
+) -> Result<OwnedHandle> {
     let nofollow = if follow { 0 } else { O_NOFOLLOW };
     openat(dir.as_raw(), name, O_DIR | nofollow, 0)
 }
@@ -144,7 +150,12 @@ pub(crate) fn open_file_at(
     name: &[u8],
     options: &OpenOptions<'_>,
 ) -> Result<OwnedHandle> {
-    let handle = openat(dir.as_raw(), name, file_flags(options) | O_NOFOLLOW, options.mode)?;
+    let handle = openat(
+        dir.as_raw(),
+        name,
+        file_flags(options) | O_NOFOLLOW,
+        options.mode,
+    )?;
     finish_file(handle, options)
 }
 

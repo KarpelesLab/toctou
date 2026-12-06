@@ -18,6 +18,10 @@ std = ["oscall/std"]
 [dependencies]
 oscall = { version = "0.1.1", default-features = false, features = ["alloc"] }
 
+[[test]]
+name = "unix"
+required-features = ["std"]
+
 [lints.rust]
 missing_docs = "warn"
 unsafe_op_in_unsafe_fn = "deny"

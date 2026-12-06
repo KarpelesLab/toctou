@@ -121,7 +121,11 @@ impl<'a> OpenOptions<'a> {
     ///
     /// Files are always opened non-blocking on Linux, so that a FIFO put
     /// in the place of a file cannot block the open, and the handle is
-    /// made blocking again afterwards unless this is set.
+    /// made blocking again afterwards unless this is set. Elsewhere the
+    /// open itself may still block on a FIFO: check the file's type with
+    /// [`Dir::symlink_metadata`](crate::Dir::symlink_metadata) first if
+    /// that matters, knowing that the check and the open are then two
+    /// steps.
     #[inline]
     pub const fn nonblocking(mut self, nonblocking: bool) -> Self {
         self.nonblocking = nonblocking;

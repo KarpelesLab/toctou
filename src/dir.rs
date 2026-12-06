@@ -120,7 +120,10 @@ impl Dir {
     /// `mode` (less the `umask`). Fails with [`ErrorKind::AlreadyExists`]
     /// if anything has that name already, a symbolic link included.
     pub fn create_file<P: AsPath + ?Sized>(&self, path: &P, mode: u32) -> Result<OwnedHandle> {
-        self.open_with(path, &OpenOptions::new().write(true).create_new(true).mode(mode))
+        self.open_with(
+            path,
+            &OpenOptions::new().write(true).create_new(true).mode(mode),
+        )
     }
 
     /// Opens the directory `path`, with this directory's policy.
@@ -169,7 +172,12 @@ impl Dir {
     }
 
     /// Opens `path`, as a directory or as `options` say.
-    fn lookup(&self, path: &[u8], options: &OpenOptions<'_>, directory: bool) -> Result<OwnedHandle> {
+    fn lookup(
+        &self,
+        path: &[u8],
+        options: &OpenOptions<'_>,
+        directory: bool,
+    ) -> Result<OwnedHandle> {
         let resolve = options.resolve.unwrap_or(self.resolve);
         #[cfg(any(target_os = "linux", target_os = "fullrust"))]
         if options.check_dirs.is_none() && !resolve.userspace {
@@ -209,8 +217,12 @@ impl Dir {
         let path = path.as_path_bytes();
         #[cfg(any(target_os = "linux", target_os = "fullrust"))]
         if !self.resolve.userspace
-            && let Some(result) =
-                sys::kernel_open(self.handle.as_handle(), path, sys::Target::Any, self.resolve)
+            && let Some(result) = sys::kernel_open(
+                self.handle.as_handle(),
+                path,
+                sys::Target::Any,
+                self.resolve,
+            )
         {
             return Ok(sys::metadata(result?.as_handle())?);
         }
@@ -287,7 +299,11 @@ impl Dir {
     /// Creates the symbolic link `link`, pointing to `target`. The target
     /// is stored as it is: where it leads is only decided when a lookup
     /// follows it, under that lookup's policy.
-    pub fn symlink<P: AsPath + ?Sized, Q: AsPath + ?Sized>(&self, target: &P, link: &Q) -> Result<()> {
+    pub fn symlink<P: AsPath + ?Sized, Q: AsPath + ?Sized>(
+        &self,
+        target: &P,
+        link: &Q,
+    ) -> Result<()> {
         let (dir, name) = self.parent(link.as_path_bytes())?;
         Ok(oscall::fs::symlink_at(target, &dir, &name)?)
     }
