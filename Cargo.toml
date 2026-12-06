@@ -1,0 +1,25 @@
+[package]
+name = "toctou"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Race-free filesystem access: hold directories open, resolve paths under them with a chosen symlink policy, and check what was opened rather than what a path named"
+authors = ["Mark Karpeles <magicaltux@gmail.com>"]
+repository = "https://github.com/KarpelesLab/toctou"
+license = "MIT"
+keywords = ["toctou", "openat", "openat2", "symlink", "security"]
+categories = ["filesystem", "os", "no-std"]
+
+[features]
+default = ["std"]
+# Conversions to `std::io::Error`, and `std` paths as arguments.
+std = ["oscall/std"]
+
+[dependencies]
+oscall = { version = "0.1.1", default-features = false, features = ["alloc"] }
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+# fullrust (libc-free static Rust) reports target_os = "fullrust".
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("fullrust"))'] }
