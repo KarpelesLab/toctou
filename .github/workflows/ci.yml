@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [master, "wip/**"]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name != 'master' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Test & lint (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest # Linux x86_64
+          - ubuntu-24.04-arm # Linux aarch64
+          - macos-latest # macOS aarch64
+          - windows-latest # Windows x86_64
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.os }}
+
+      - name: Format
+        if: matrix.os == 'ubuntu-latest'
+        run: cargo fmt --all --check
+
+      - name: Clippy (all features, warnings denied)
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Clippy (no_std, warnings denied)
+        run: cargo clippy --all-targets --no-default-features -- -D warnings
+
+      - name: Test
+        run: cargo test --all-features
+
+  msrv:
+    name: Test (Rust 1.95)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.95
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --all-features
+
+  cross:
+    # Linux architectures whose open flags differ (arm, aarch64) or that are
+    # 32-bit (O_LARGEFILE), as static musl binaries under qemu-user.
+    name: Test (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: i686-unknown-linux-musl }
+          - { target: armv7-unknown-linux-musleabihf, qemu: arm }
+          - { target: riscv64gc-unknown-linux-musl, qemu: riscv64 }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Set up qemu-user
+        if: matrix.qemu
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: ${{ matrix.qemu }}
+
+      - name: Link static musl binaries with rust-lld
+        run: |
+          target_env=$(tr 'a-z-' 'A-Z_' <<<"${{ matrix.target }}")
+          echo "CARGO_TARGET_${target_env}_LINKER=rust-lld" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_${target_env}_RUSTFLAGS=-C target-feature=+crt-static -C link-self-contained=yes" >> "$GITHUB_ENV"
+
+      # Doc-tests are skipped: the static linking flags do not reach rustdoc.
+      - name: Test
+        run: cargo test --lib --tests --all-features --target ${{ matrix.target }}
+
+  wasi:
+    name: Check (wasm32-wasip1)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --target wasm32-wasip1 --all-features -- -D warnings
