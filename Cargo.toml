@@ -9,6 +9,16 @@ repository = "https://github.com/KarpelesLab/toctou"
 license = "MIT"
 keywords = ["toctou", "openat", "openat2", "symlink", "security"]
 categories = ["filesystem", "os", "no-std"]
+readme = "README.md"
+exclude = [".github"]
+
+[package.metadata.docs.rs]
+all-features = true
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+]
 
 [features]
 default = ["std"]

@@ -1,5 +1,10 @@
 # toctou
 
+[![CI](https://github.com/KarpelesLab/toctou/actions/workflows/ci.yml/badge.svg)](https://github.com/KarpelesLab/toctou/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/toctou.svg)](https://crates.io/crates/toctou)
+[![docs.rs](https://img.shields.io/docsrs/toctou)](https://docs.rs/toctou)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Race-free filesystem access for Rust: hold directories open, look paths up
 beneath them with a chosen symbolic link policy, and check what was opened
 rather than what a path named.
