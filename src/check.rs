@@ -10,10 +10,10 @@
 //! combine without a helper:
 //!
 //! ```
-//! use toctou::check::{is_file, not_writable_by_others, single_link};
+//! use toctou::check::{is_file, max_len, single_link};
 //! use toctou::Check;
 //!
-//! let check = (is_file(), single_link(), not_writable_by_others());
+//! let check = (is_file(), single_link(), max_len(1 << 20));
 //! # fn takes(_: &dyn Check) {}
 //! # takes(&check);
 //! ```
